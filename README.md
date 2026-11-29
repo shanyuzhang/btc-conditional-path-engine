@@ -39,22 +39,30 @@ print(r.summary())
 r.plot("out/q.png")
 ```
 
-## 文件
+## 阅读顺序
 
-| 文件 | 作用 |
+核心是 `engine.py`，整个方法都在这一个文件里。其余文件都是在检验它，第一次看代码建议从它读起，再按下表往下看。
+
+| 顺序 | 文件 | 做什么 |
+|---|---|---|
+| 1 | **`engine.py`（核心）** | 把数据截断到查询日，算趋势、回撤、波动三个特征，找距离最近的 10% 历史日并隔开 H 天，给每个日子标出先碰 +X% 还是 −Y%，输出相似日和 base rate 的概率、区间、MFE/MAE、路径，样本不够时拒报 |
+| 2 | `validate.py` | 在过去每个查询日调用 engine，和后来的实际结局对照打分（Brier 技能分），用按季度分块的 bootstrap 算 95% 区间；分开发期、检验期和合并三种 |
+| 3 | `sensitivity.py` | 按事先锁定的清单，把主规格每次只改一处，跑 23 种相似定义，外加逐年去掉一年、去掉极端行情两项检查 |
+| 4 | `crosscheck.py` | 把 Bitstamp 和 Coinbase 逐日对比价格、特征和结局标签，再用同一规格在两边各跑一次打分 |
+| 5 | `source_gap.py` | 一次只把一样东西从 Bitstamp 换成 Coinbase，拆出两家技能分的差别从哪来 |
+| 6 | `ci_check.py` | 把真实日线切段打乱重拼成假历史，在上面跑同样的流程，检查 95% 区间盖住真实值的比例 |
+| 7 | `qc.py` | 数据质检，列出缺日、K 线矛盾、零成交量和大涨大跌的日子，只记录不修改 |
+| 8 | `plots.py`、`make_figures.py` | 前者只管画法和样式，后者读已有结果生成全部图 |
+| | `run_all.py` | 按上面的逻辑把测试和所有步骤一次跑完 |
+
+其他文件和文件夹：
+
+| 位置 | 内容 |
 |---|---|
-| `engine.py` | 特征、相似日、结局标签、输出 |
-| `validate.py` | walk-forward 回放和打分（dev / test / pooled） |
-| `sensitivity.py` | 23 种相似定义的敏感性分析 |
-| `crosscheck.py`、`source_gap.py` | Bitstamp 和 Coinbase 的交叉核对与差别拆解 |
-| `ci_check.py` | 用打乱重拼的假历史检查 95% 区间 |
-| `qc.py` | 数据质检 |
-| `plots.py`、`make_figures.py` | 画图 |
-| `run_all.py` | 一键复现 |
-| `fetch_data.py`、`fetch_coinbase.py` | 重新下载数据（`run_all.py` 不调用） |
+| `fetch_data.py`、`fetch_coinbase.py` | 重新下载数据，`run_all.py` 不调用 |
 | `specs/` | 锁定的规格文件和锁定记录 |
 | `data/` | Bitstamp 和 Coinbase 日线快照（原始 JSON 和整理后的 CSV） |
-| `tests/` | 单元测试 |
+| `tests/` | 单元测试，包括检查 engine 不偷看未来的测试 |
 
 ## 数据
 
