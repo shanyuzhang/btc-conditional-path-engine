@@ -1,0 +1,6 @@
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+pytest>=7
+fonttools>=4
+tabulate>=0.9

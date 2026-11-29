@@ -1,0 +1,17 @@
+{
+  "status": "LOCKED 2026-11-25（检验期只跑一次，之后不再修改本文件）",
+  "H": 20,
+  "X": 0.05,
+  "Y": 0.05,
+  "spec": {
+    "trend_win": 60,
+    "dd_win": 20,
+    "vol_win": 20,
+    "top_frac": 0.1,
+    "min_n": 15,
+    "min_eff_periods": 6.0
+  },
+  "test_period_start": "2023-01-01",
+  "main_score": "方向 Brier 技能分（相似法 vs base rate），起点偏移 0，每隔 H 天；季度 block bootstrap 2000 次，seed=0",
+  "secondary": ["四类 Brier 技能分", "校准表", "拒报率", "20 种起点偏移的范围", "逐年"]
+}
